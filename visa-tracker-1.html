@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Italy Student Visa · Document Tracker</title>
+<style>
+  /* ── TOKENS ─────────────────────────────────────────────── */
+  :root {
+    --navy:   #0F2952;
+    --navy2:  #1A3A6E;
+    --gold:   #C9A84C;
+    --gold2:  #E8C46A;
+    --white:  #FFFFFF;
+    --gray50: #F7F8FA;
+    --gray100:#EEF0F4;
+    --gray300:#CBD0D9;
+    --gray500:#8892A0;
+    --gray700:#4A5568;
+    --green:  #1A7A4E;
+    --green2: #22A060;
+    --green-bg:#EBF7F1;
+    --red:    #C0392B;
+    --red-bg: #FDF0EE;
+    --amber:  #D97706;
+    --amber-bg:#FEF3C7;
+    --font-display: 'Segoe UI', system-ui, sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(15,41,82,.08);
+    --shadow-md: 0 4px 24px rgba(15,41,82,.12);
+    --transition: .18s ease;
+  }
+  [data-theme="dark"] {
+    --navy:   #1E3A5F;
+    --navy2:  #2A4A7F;
+    --white:  #1A1D26;
+    --gray50: #12151E;
+    --gray100:#1E2130;
+    --gray300:#374158;
+    --gray500:#8892A0;
+    --gray700:#B0BAC8;
+    --green-bg:#0D2B1E;
+    --red-bg: #2A1010;
+    --amber-bg:#2A1F08;
+    --shadow: 0 2px 12px rgba(0,0,0,.3);
+    --shadow-md: 0 4px 24px rgba(0,0,0,.4);
+  }
+
+  /* ── RESET ───────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-display);
+    background: var(--gray50);
+    color: var(--gray700);
+    min-height: 100vh;
+    transition: background var(--transition), color var(--transition);
+  }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+  input, textarea, select { font-family: inherit; }
+
+  /* ── HEADER ──────────────────────────────────────────────── */
+  .app-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    color: var(--white);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(15,41,82,.25);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .header-title { flex: 1; }
+  .header-title h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+  .header-title p { font-size: .75rem; color: rgba(255,255,255,.65); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: background var(--transition);
+  }
+  .btn-icon:hover { background: rgba(255,255,255,.22); }
+
+  /* ── DASHBOARD ───────────────────────────────────────────── */
+  .dashboard {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 0;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: background var(--transition);
+  }
+  .stat-num {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1;
+  }
+  [data-theme="dark"] .stat-num { color: var(--gold2); }
+  .stat-label {
+    font-size: .68rem;
+    color: var(--gray500);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-weight: 600;
+  }
+  .progress-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    transition: background var(--transition);
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .progress-header span:first-child {
+    font-size: .8rem; font-weight: 600; color: var(--gray700);
+  }
+  .progress-pct {
+    font-size: .9rem; font-weight: 800; color: var(--navy);
+  }
+  [data-theme="dark"] .progress-pct { color: var(--gold2); }
+  .progress-track {
+    height: 10px;
+    background: var(--gray100);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold2) 100%);
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+    min-width: 0;
+  }
+
+  /* ── TOOLBAR ─────────────────────────────────────────────── */
+  .toolbar {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 160px;
+    position: relative;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 11px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray500);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    border: 1.5px solid var(--gray300);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--gray700);
+    font-size: .85rem;
+    transition: border-color var(--transition), background var(--transition);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--navy2); }
+  .filter-group { display: flex; gap: 6px; }
+  .filter-btn {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: .78rem;
+    font-weight: 600;
+    border: 1.5px solid var(--gray300);
+    background: var(--white);
+    color: var(--gray500);
+    transition: all var(--transition);
+  }
+  .filter-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  .export-group { display: flex; gap: 6px; }
+  .btn-action {
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: .75rem;
+    font-weight: 600;
+    border: 1.5px solid var(--gray300);
+    background: var(--white);
+    color: var(--gray700);
+    transition: all var(--transition);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-action:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-reset {
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: .75rem;
+    font-weight: 600;
+    border: 1.5px solid var(--red);
+    background: var(--white);
+    color: var(--red);
+    transition: all var(--transition);
+  }
+  .btn-reset:hover { background: var(--red); color: #fff; }
+
+  /* ── SECTIONS ────────────────────────────────────────────── */
+  .sections { max-width: 900px; margin: 0 auto; padding: 0 16px 40px; }
+  .section {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: background var(--transition);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1.5px solid transparent;
+    transition: border-color var(--transition);
+  }
+  .section-header:hover { background: var(--gray50); }
+  .section.open .section-header { border-color: var(--gray100); }
+  .section-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .section-info { flex: 1; }
+  .section-title {
+    font-size: .92rem; font-weight: 700; color: var(--navy);
+  }
+  [data-theme="dark"] .section-title { color: #c8d8f0; }
+  .section-meta { font-size: .72rem; color: var(--gray500); margin-top: 2px; }
+  .section-progress-mini {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .75rem; color: var(--gray500); font-weight: 600;
+  }
+  .mini-bar {
+    width: 60px; height: 5px;
+    background: var(--gray100);
+    border-radius: 99px; overflow: hidden;
+  }
+  .mini-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 99px;
+    transition: width .35s ease;
+  }
+  .section-chevron {
+    font-size: 12px;
+    color: var(--gray500);
+    transition: transform .22s ease;
+  }
+  .section.open .section-chevron { transform: rotate(180deg); }
+
+  /* ── DOCUMENTS LIST ──────────────────────────────────────── */
+  .section-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .32s cubic-bezier(.4,0,.2,1);
+  }
+  .section.open .section-body { max-height: 9999px; }
+  .doc-list { padding: 4px 0 8px; }
+
+  /* ── DOC CARD ────────────────────────────────────────────── */
+  .doc-card {
+    margin: 4px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray100);
+    overflow: hidden;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .doc-card.completed { border-color: #A8E6CB; background: var(--green-bg); }
+  .doc-card.hidden { display: none; }
+  .doc-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    cursor: pointer;
+  }
+  .doc-checkbox {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--gray300);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--transition);
+    background: var(--white);
+  }
+  .doc-card.completed .doc-checkbox {
+    background: var(--green2);
+    border-color: var(--green2);
+    color: #fff;
+  }
+  .doc-check-icon { font-size: 11px; opacity: 0; transition: opacity var(--transition); }
+  .doc-card.completed .doc-check-icon { opacity: 1; }
+  .doc-name-wrap { flex: 1; min-width: 0; }
+  .doc-name {
+    font-size: .85rem; font-weight: 600; color: var(--gray700);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color var(--transition);
+  }
+  .doc-card.completed .doc-name { color: var(--green); text-decoration: line-through; text-decoration-color: rgba(34,160,96,.4); }
+  .doc-sub { font-size: .7rem; color: var(--gray500); margin-top: 1px; }
+  .doc-badges { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  .badge {
+    font-size: .65rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 99px; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .badge-pending { background: var(--gray100); color: var(--gray500); }
+  .badge-completed { background: var(--green-bg); color: var(--green); }
+  .badge-high { background: #FEE2E2; color: var(--red); }
+  .badge-medium { background: var(--amber-bg); color: var(--amber); }
+  .badge-low { background: #EFF6FF; color: #3B82F6; }
+  .badge-optional { background: #F3E8FF; color: #7C3AED; }
+  .doc-expand-btn {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    background: var(--gray100);
+    color: var(--gray500);
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background var(--transition), transform var(--transition);
+  }
+  .doc-card.expanded .doc-expand-btn { transform: rotate(180deg); }
+
+  /* ── DOC DETAIL ──────────────────────────────────────────── */
+  .doc-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .28s ease;
+    border-top: 0 solid var(--gray100);
+  }
+  .doc-card.expanded .doc-detail {
+    max-height: 600px;
+    border-top-width: 1px;
+  }
+  .doc-detail-inner {
+    padding: 12px 13px;
+    display: grid;
+    gap: 10px;
+  }
+  .detail-row { display: flex; gap: 8px; }
+  .detail-field { flex: 1; }
+  .detail-label {
+    font-size: .68rem; font-weight: 700;
+    color: var(--gray500); text-transform: uppercase;
+    letter-spacing: .06em; margin-bottom: 4px;
+  }
+  .detail-input, .detail-select, .detail-textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid var(--gray300);
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--gray700);
+    font-size: .8rem;
+    outline: none;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .detail-input:focus, .detail-select:focus, .detail-textarea:focus { border-color: var(--navy2); }
+  .detail-textarea { resize: vertical; min-height: 56px; }
+  .upload-zone {
+    border: 1.5px dashed var(--gray300);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .upload-zone:hover { border-color: var(--navy2); background: var(--gray50); }
+  .upload-zone input { display: none; }
+  .upload-text { font-size: .75rem; color: var(--gray500); }
+  .upload-text strong { color: var(--navy2); font-size: .75rem; }
+  .file-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--green-bg);
+    border: 1px solid #A8E6CB;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: .75rem; color: var(--green);
+    font-weight: 600;
+  }
+  .file-chip button { color: var(--green); font-size: 14px; line-height: 1; }
+
+  /* ── TOOLTIP ─────────────────────────────────────────────── */
+  .tooltip-wrap { position: relative; display: inline-flex; }
+  .tooltip-icon {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gray300);
+    color: var(--gray700);
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: help;
+    flex-shrink: 0;
+  }
+  .tooltip-box {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    width: 220px;
+    background: var(--navy);
+    color: #fff;
+    font-size: .7rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    line-height: 1.4;
+    z-index: 200;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+  }
+  .tooltip-wrap:hover .tooltip-box { display: block; }
+
+  /* ── MODAL ───────────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 500;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: var(--shadow-md);
+  }
+  .modal h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  [data-theme="dark"] .modal h3 { color: #c8d8f0; }
+  .modal p { font-size: .82rem; color: var(--gray500); line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray300);
+    background: var(--white);
+    color: var(--gray700);
+    font-size: .82rem; font-weight: 600;
+    transition: all var(--transition);
+  }
+  .btn-confirm-reset {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--red);
+    color: #fff;
+    font-size: .82rem; font-weight: 600;
+    transition: all var(--transition);
+  }
+  .btn-confirm-reset:hover { opacity: .88; }
+
+  /* ── EMPTY STATE ─────────────────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--gray500);
+    font-size: .85rem;
+  }
+  .empty-state span { font-size: 2rem; display: block; margin-bottom: 8px; }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .filter-group, .export-group { flex-wrap: wrap; }
+    .header-title h1 { font-size: 1rem; }
+    .doc-badges { display: none; }
+  }
+  @media print {
+    .app-header, .toolbar, .doc-expand-btn, .doc-detail { display: none !important; }
+    .section-body { max-height: none !important; }
+    .doc-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-logo">🇮🇹</div>
+    <div class="header-title">
+      <h1>Italy Student Visa · Document Tracker</h1>
+      <p>Track, manage & export your visa application documents</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="darkToggle" title="Toggle dark mode">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<div class="dashboard">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-num" id="statDone">0</div><div class="stat-label">Completed</div></div>
+    <div class="stat-card"><div class="stat-num" id="statLeft">0</div><div class="stat-label">Remaining</div></div>
+    <div class="stat-card"><div class="stat-num" id="statPct">0%</div><div class="stat-label">Done</div></div>
+  </div>
+  <div class="progress-card">
+    <div class="progress-header">
+      <span>Overall Progress</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" class="search-input" id="searchInput" placeholder="Search documents…" />
+  </div>
+  <div class="filter-group">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="completed">✅ Done</button>
+    <button class="filter-btn" data-filter="pending">⏳ Pending</button>
+  </div>
+  <div class="export-group">
+    <button class="btn-action" id="exportPdf">📄 PDF</button>
+    <button class="btn-action" id="exportCsv">📊 CSV</button>
+    <button class="btn-action" id="printBtn">🖨️ Print</button>
+    <button class="btn-reset" id="resetBtn">↺ Reset</button>
+  </div>
+</div>
+
+<!-- SECTIONS -->
+<div class="sections" id="sections"></div>
+
+<!-- RESET MODAL -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <h3>⚠️ Reset all progress?</h3>
+    <p>This will permanently clear all checkboxes, notes, due dates, priorities, and uploaded files. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelReset">Cancel</button>
+      <button class="btn-confirm-reset" id="confirmReset">Reset Everything</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ──────────────────────────────────────────────────── */
+const SECTIONS = [
+  {
+    id: 'personal',
+    icon: '🪪',
+    color: '#EBF4FF',
+    iconBg: '#DBEAFE',
+    title: 'Personal & Visa Documents',
+    docs: [
+      { id:'visa-form',    name:'Visa Application Form',               tip:'Official Schengen/national D visa form from VFS Global.' },
+      { id:'passport',     name:'Passport',                            tip:'Must be valid 3+ months after intended stay. Original + copy.' },
+      { id:'passport-copy',name:'Photocopy of All Passport Pages',     tip:'Every page, including blank ones. Color copies preferred.' },
+      { id:'nid',          name:'National ID Copy',                    tip:'Algerian national ID (CNIE), both sides.' },
+      { id:'photos',       name:'Two Visa Photos (30×40 mm)',          tip:'White background, recent (under 6 months), no glasses.' },
+      { id:'birth',        name:'Birth Certificate (FR translated)',   tip:'Official Arabic birth certificate + certified French translation.' },
+      { id:'family-cert',  name:'Family Certificate (FR translated)',  tip:'Shaded family register + certified French translation.' },
+      { id:'insurance',    name:'One-Year Travel Insurance',           tip:'Minimum €30,000 coverage, valid entire stay in Italy.' },
+      { id:'flight',       name:'Flight Reservation',                  tip:'Round-trip booking confirmation. Not a purchased ticket.' },
+      { id:'hotel',        name:'Hotel Reservation',                   tip:'Or accommodation letter if staying with someone.' },
+      { id:'vfs-appt',     name:'VFS Appointment Confirmation',        tip:'Book at VFS Global Algeria. Required to submit documents.' },
+    ]
+  },
+  {
+    id: 'academic',
+    icon: '🎓',
+    iconBg: '#FEF3C7',
+    title: 'Academic Documents',
+    docs: [
+      { id:'admission',    name:'Admission Letter',                    tip:'Official acceptance from Italian university.' },
+      { id:'pre-enroll',   name:'Pre-Enrollment Certificate',         tip:'From Universitaly portal confirmation.' },
+      { id:'bac',          name:'Baccalaureate + Transcript (FR)',     tip:'Original bac certificate + official translated transcript.' },
+      { id:'l1',           name:'University Transcript L1',            tip:'Year 1 transcripts from your electronics degree.' },
+      { id:'l2',           name:'University Transcript L2',            tip:'Year 2 transcripts.' },
+      { id:'l3',           name:'University Transcript L3',            tip:'Year 3 transcripts.' },
+      { id:'bachelor',     name:'Bachelor\'s Degree / L3 Certificate', tip:'Your electronics bachelor\'s degree certificate, translated.' },
+      { id:'m1',           name:'Master Transcript M1 (optional)',     tip:'If you have a master\'s, include M1 transcript.', optional:true },
+      { id:'m2',           name:'Master Transcript M2 (optional)',     tip:'M2 transcript if applicable.', optional:true },
+      { id:'master-deg',   name:'Master\'s Degree (optional)',         tip:'Master\'s diploma if you hold one.', optional:true },
+      { id:'cv',           name:'CV / Résumé',                        tip:'Academic + professional CV in Italian or English.' },
+      { id:'internship',   name:'Internship Certificates',             tip:'Any professional experience certificates.' },
+      { id:'lang-cert',    name:'Language Test Certificate',           tip:'IELTS, TOEFL, or Italian B1+ certificate.' },
+      { id:'rec-letters',  name:'Two Recommendation Letters',          tip:'From professors or employers, on official letterhead.' },
+    ]
+  },
+  {
+    id: 'letters',
+    icon: '✉️',
+    iconBg: '#F3E8FF',
+    title: 'Supporting Letters',
+    docs: [
+      { id:'motiv',        name:'Motivation Letter (Study Plan)',      tip:'Why this university, this program, your goals. 1–2 pages.' },
+      { id:'finance-letter',name:'Financial Resources Explanation',   tip:'Letter explaining who funds your studies and how.' },
+      { id:'family-letter',name:'Family Relationship Explanation',     tip:'If sponsor is a family member, clarify the relationship.' },
+      { id:'accomm-letter',name:'Accommodation Explanation Letter',    tip:'Where you\'ll live in Italy and proof/arrangement details.' },
+    ]
+  },
+  {
+    id: 'financial',
+    icon: '💶',
+    iconBg: '#ECFDF5',
+    title: 'Applicant Financial Proof',
+    docs: [
+      { id:'bank-balance', name:'Bank Balance Certificate (≥ €7,500)',tip:'Official bank statement showing adequate funds. From your own account.' },
+    ]
+  },
+  {
+    id: 'sponsor',
+    icon: '👨‍👩‍👦',
+    iconBg: '#FFF1F2',
+    title: 'Sponsor Documents (Employed)',
+    docs: [
+      { id:'emp-cert',     name:'Employment Certificate',              tip:'Attestation de travail from employer, recent and stamped.' },
+      { id:'payslips',     name:'Last 3 Payslips',                    tip:'Three most recent salary slips (fiches de paie).' },
+      { id:'bank-stmt',    name:'6-Month Bank Statement',              tip:'Full 6-month statement from sponsor\'s bank account.' },
+      { id:'salary-cert',  name:'Salary Certificate (Attestation)',    tip:'Official salary attestation (attestation des émoluments).' },
+      { id:'cnas',         name:'CNAS Affiliation Certificate',        tip:'Social security affiliation (attestation CNAS).' },
+      { id:'sponsor-nid',  name:'National ID Copy (Sponsor)',          tip:'Sponsor\'s CNIE, both sides.' },
+      { id:'sponsor-fam',  name:'Family Certificate (Sponsor)',        tip:'Sponsor\'s family register proving relationship to you.' },
+      { id:'engagement',   name:'Sponsorship Undertaking',             tip:'Engagement de prise en charge — notarized.' },
+      { id:'gift-decl',    name:'Gift Declaration (Attestation de don)',tip:'If money is gifted, notarized gift declaration.' },
+      { id:'house-deed',   name:'House Ownership Deed',                tip:'Property deed (acte de propriété) of sponsor.' },
+      { id:'car-reg',      name:'Vehicle Registration Card (Carte grise)',tip:'Sponsor\'s car registration as additional asset proof.' },
+    ]
+  }
+];
+
+/* ── STATE ───────────────────────────────────────────────── */
+const STORAGE_KEY = 'visa_tracker_v2';
+let state = {};
+let filter = 'all';
+let searchQuery = '';
+
+function defaultDocState() {
+  return { checked: false, notes: '', dueDate: '', priority: 'medium', file: null };
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    SECTIONS.forEach(sec => sec.docs.forEach(doc => {
+      state[doc.id] = { ...defaultDocState(), ...(saved[doc.id] || {}) };
+    }));
+  } catch { SECTIONS.forEach(sec => sec.docs.forEach(doc => { state[doc.id] = defaultDocState(); })); }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ── RENDER ──────────────────────────────────────────────── */
+function render() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  SECTIONS.forEach(sec => {
+    const el = renderSection(sec);
+    container.appendChild(el);
+  });
+  updateDashboard();
+  applyFilter();
+}
+
+function renderSection(sec) {
+  const div = document.createElement('div');
+  div.className = 'section open';
+  div.id = 'sec-' + sec.id;
+
+  const completedCount = sec.docs.filter(d => state[d.id]?.checked).length;
+  const pct = Math.round(completedCount / sec.docs.length * 100);
+
+  div.innerHTML = `
+    <div class="section-header" data-sec="${sec.id}">
+      <div class="section-icon" style="background:${sec.iconBg}">${sec.icon}</div>
+      <div class="section-info">
+        <div class="section-title">${sec.title}</div>
+        <div class="section-meta">${sec.docs.length} documents</div>
+      </div>
+      <div class="section-progress-mini">
+        <div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
+        <span>${completedCount}/${sec.docs.length}</span>
+      </div>
+      <span class="section-chevron">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="doc-list" id="list-${sec.id}">
+        ${sec.docs.map(d => renderDoc(d)).join('')}
+      </div>
+    </div>
+  `;
+
+  div.querySelector('.section-header').addEventListener('click', () => {
+    div.classList.toggle('open');
+  });
+
+  return div;
+}
+
+function renderDoc(doc) {
+  const s = state[doc.id];
+  const cardClass = [
+    'doc-card',
+    s.checked ? 'completed' : '',
+  ].filter(Boolean).join(' ');
+
+  const priorityLabel = { high: 'High', medium: 'Medium', low: 'Low' };
+  const fileHtml = s.file
+    ? `<div class="file-chip">✔ ${escHtml(s.file.name)} <button onclick="removeFile('${doc.id}')">✕</button></div>`
+    : `<label class="upload-zone">
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(event,'${doc.id}')"/>
+        <span>📎</span>
+        <span class="upload-text"><strong>Attach file</strong> · PDF, JPG, PNG</span>
+       </label>`;
+
+  return `
+  <div class="doc-card ${s.checked ? 'completed' : ''}" id="doc-${doc.id}" data-id="${doc.id}" data-name="${escAttr(doc.name)}">
+    <div class="doc-main" onclick="toggleCheck('${doc.id}')">
+      <div class="doc-checkbox">
+        <span class="doc-check-icon">✓</span>
+      </div>
+      <div class="doc-name-wrap">
+        <div class="doc-name">${escHtml(doc.name)}</div>
+        ${s.dueDate ? `<div class="doc-sub">Due: ${s.dueDate}</div>` : ''}
+      </div>
+      <div class="doc-badges">
+        ${doc.optional ? '<span class="badge badge-optional">Optional</span>' : ''}
+        <span class="badge badge-${s.checked ? 'completed' : 'pending'}">${s.checked ? 'Done' : 'Pending'}</span>
+        <span class="badge badge-${s.priority}">${priorityLabel[s.priority]}</span>
+      </div>
+      <div class="tooltip-wrap">
+        <div class="tooltip-icon" onclick="event.stopPropagation()">?</div>
+        <div class="tooltip-box">${escHtml(doc.tip)}</div>
+      </div>
+      <button class="doc-expand-btn" onclick="toggleExpand(event,'${doc.id}')">▼</button>
+    </div>
+    <div class="doc-detail">
+      <div class="doc-detail-inner">
+        <div class="detail-row">
+          <div class="detail-field">
+            <div class="detail-label">Priority</div>
+            <select class="detail-select" onchange="setPriority('${doc.id}',this.value)" onclick="event.stopPropagation()">
+              <option value="high" ${s.priority==='high'?'selected':''}>🔴 High</option>
+              <option value="medium" ${s.priority==='medium'?'selected':''}>🟡 Medium</option>
+              <option value="low" ${s.priority==='low'?'selected':''}>🔵 Low</option>
+            </select>
+          </div>
+          <div class="detail-field">
+            <div class="detail-label">Due Date</div>
+            <input type="date" class="detail-input" value="${s.dueDate}" onchange="setDueDate('${doc.id}',this.value)" onclick="event.stopPropagation()" />
+          </div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-label">Notes</div>
+          <textarea class="detail-textarea" placeholder="Add a reminder or note…" onclick="event.stopPropagation()" onchange="setNotes('${doc.id}',this.value)">${escHtml(s.notes)}</textarea>
+        </div>
+        <div class="detail-field">
+          <div class="detail-label">Attachment</div>
+          ${fileHtml}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── ACTIONS ─────────────────────────────────────────────── */
+function toggleCheck(id) {
+  state[id].checked = !state[id].checked;
+  saveState();
+  refreshDoc(id);
+  updateDashboard();
+  updateSectionProgress(id);
+}
+
+function toggleExpand(e, id) {
+  e.stopPropagation();
+  const card = document.getElementById('doc-' + id);
+  card.classList.toggle('expanded');
+}
+
+function setPriority(id, val) {
+  state[id].priority = val;
+  saveState();
+  refreshDoc(id);
+}
+
+function setDueDate(id, val) {
+  state[id].dueDate = val;
+  saveState();
+  refreshDoc(id);
+}
+
+function setNotes(id, val) {
+  state[id].notes = val;
+  saveState();
+}
+
+function handleFile(e, id) {
+  const file = e.target.files[0];
+  if (!file) return;
+  state[id].file = { name: file.name };
+  saveState();
+  refreshDoc(id);
+}
+
+function removeFile(id) {
+  state[id].file = null;
+  saveState();
+  refreshDoc(id);
+}
+
+function refreshDoc(id) {
+  const card = document.getElementById('doc-' + id);
+  if (!card) return;
+  const wasExpanded = card.classList.contains('expanded');
+  const doc = SECTIONS.flatMap(s => s.docs).find(d => d.id === id);
+  card.outerHTML = renderDoc(doc);
+  const newCard = document.getElementById('doc-' + id);
+  if (wasExpanded) newCard.classList.add('expanded');
+  applyFilter();
+}
+
+function updateSectionProgress(docId) {
+  const sec = SECTIONS.find(s => s.docs.some(d => d.id === docId));
+  if (!sec) return;
+  const done = sec.docs.filter(d => state[d.id]?.checked).length;
+  const pct = Math.round(done / sec.docs.length * 100);
+  const secEl = document.getElementById('sec-' + sec.id);
+  if (!secEl) return;
+  const miniPcts = secEl.querySelectorAll('.section-progress-mini span');
+  const miniFills = secEl.querySelectorAll('.mini-fill');
+  if (miniPcts[0]) miniPcts[0].textContent = `${done}/${sec.docs.length}`;
+  if (miniFills[0]) miniFills[0].style.width = pct + '%';
+}
+
+/* ── DASHBOARD ───────────────────────────────────────────── */
+function updateDashboard() {
+  const allDocs = SECTIONS.flatMap(s => s.docs);
+  const total = allDocs.length;
+  const done = allDocs.filter(d => state[d.id]?.checked).length;
+  const left = total - done;
+  const pct = total ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statLeft').textContent = left;
+  document.getElementById('statPct').textContent = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+/* ── FILTER / SEARCH ─────────────────────────────────────── */
+function applyFilter() {
+  const q = searchQuery.toLowerCase();
+  SECTIONS.forEach(sec => {
+    let secVisible = false;
+    sec.docs.forEach(doc => {
+      const card = document.getElementById('doc-' + doc.id);
+      if (!card) return;
+      const nameMatch = doc.name.toLowerCase().includes(q);
+      const s = state[doc.id];
+      const filterMatch =
+        filter === 'all' ||
+        (filter === 'completed' && s.checked) ||
+        (filter === 'pending' && !s.checked);
+      if (nameMatch && filterMatch) {
+        card.classList.remove('hidden');
+        secVisible = true;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    const secEl = document.getElementById('sec-' + sec.id);
+    if (secEl) secEl.style.display = secVisible ? '' : 'none';
+  });
+}
+
+/* ── DARK MODE ───────────────────────────────────────────── */
+function initDarkMode() {
+  const saved = localStorage.getItem('visa_dark');
+  if (saved === '1') document.documentElement.setAttribute('data-theme', 'dark');
+  document.getElementById('darkToggle').addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('visa_dark', '0');
+      document.getElementById('darkToggle').textContent = '🌙';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('visa_dark', '1');
+      document.getElementById('darkToggle').textContent = '☀️';
+    }
+  });
+  if (localStorage.getItem('visa_dark') === '1') {
+    document.getElementById('darkToggle').textContent = '☀️';
+  }
+}
+
+/* ── EXPORT ──────────────────────────────────────────────── */
+function exportPdf() {
+  const lines = [];
+  lines.push('ITALY STUDENT VISA — DOCUMENT CHECKLIST');
+  lines.push('Generated: ' + new Date().toLocaleDateString());
+  lines.push('');
+  SECTIONS.forEach(sec => {
+    lines.push('\n' + sec.title.toUpperCase());
+    lines.push('─'.repeat(40));
+    sec.docs.forEach(doc => {
+      const s = state[doc.id];
+      const status = s.checked ? '[✓]' : '[ ]';
+      lines.push(`${status} ${doc.name}${doc.optional ? ' (optional)' : ''}`);
+      if (s.notes) lines.push(`     Note: ${s.notes}`);
+      if (s.dueDate) lines.push(`     Due: ${s.dueDate}`);
+    });
+  });
+
+  const total = SECTIONS.flatMap(s => s.docs).length;
+  const done = SECTIONS.flatMap(s => s.docs).filter(d => state[d.id]?.checked).length;
+  lines.push(`\n\nProgress: ${done}/${total} (${Math.round(done/total*100)}%)`);
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  downloadBlob(blob, 'visa-checklist.txt');
+}
+
+function exportCsv() {
+  const rows = [['Section','Document','Status','Priority','Due Date','Notes','Optional']];
+  SECTIONS.forEach(sec => {
+    sec.docs.forEach(doc => {
+      const s = state[doc.id];
+      rows.push([
+        sec.title, doc.name,
+        s.checked ? 'Completed' : 'Pending',
+        s.priority, s.dueDate, s.notes,
+        doc.optional ? 'Yes' : 'No'
+      ]);
+    });
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), 'visa-tracker.csv');
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── RESET ───────────────────────────────────────────────── */
+function resetAll() {
+  SECTIONS.forEach(sec => sec.docs.forEach(doc => { state[doc.id] = defaultDocState(); }));
+  saveState();
+  render();
+}
+
+/* ── HELPERS ─────────────────────────────────────────────── */
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) { return escHtml(s); }
+
+/* ── INIT ────────────────────────────────────────────────── */
+loadState();
+initDarkMode();
+render();
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  applyFilter();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = btn.dataset.filter;
+    applyFilter();
+  });
+});
+
+document.getElementById('exportPdf').addEventListener('click', exportPdf);
+document.getElementById('exportCsv').addEventListener('click', exportCsv);
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.add('open');
+});
+document.getElementById('cancelReset').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.remove('open');
+});
+document.getElementById('confirmReset').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.remove('open');
+  resetAll();
+});
+document.getElementById('resetModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+});
+</script>
+</body>
+</html>
